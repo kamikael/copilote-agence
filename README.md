@@ -1,131 +1,82 @@
-### harhcitecture du projet
-backend/
-│
-├── app/
-│   ├── main.py
-│   │   → Point d’entrée FastAPI (routes, middlewares, sécurité)
-│
-│   ├── config.py
-│   │   → Variables d’environnement (JWT, DB, secrets, OAuth)
-│
-│   ├── database.py
-│   │   → Connexion PostgreSQL + session SQLAlchemy
-│
-│   ├── models/
-│   │   ├── user.py
-│   │   │   → Utilisateur (OWNER, MEMBER), info globale
-│   │   ├── user_session.py
-│   │   │   → Sessions actives, refresh tokens, audit sécurité
-│   │   ├── password_reset.py
-│   │   │   → Réinitialisation mot de passe
-│   │   ├── equipe.py
-│   │   │   → Équipes d’utilisateurs
-│   │   ├── demande_equipe.py
-│   │   │   → Invitations / demandes pour rejoindre une équipe
-│   │   ├── agent.py
-│   │   │   → Rattachement agent → client
-│   │   ├── client.py
-│   │   │   → Entreprises clientes
-│   │   ├── plateforme.py
-│   │   │   → Type de plateforme (Meta, Google, LinkedIn)
-│   │   ├── compte_plateforme.py
-│   │   │   → Comptes connectés par client, token OAuth
-│   │   ├── auth_oauth.py
-│   │   │   → Gestion des tokens OAuth
-│   │   ├── sync_job.py
-│   │   │   → Historique des synchronisations données externes
-│   │   ├── donnee_plateforme.py
-│   │   │   → Leads, campagnes, metrics importés
-│   │   ├── lead.py
-│   │   │   → Leads / prospects
-│   │   ├── lead_event.py
-│   │   │   → Historique d’actions sur leads
-│   │   ├── relance.py
-│   │   │   → Actions de relance
-│   │   ├── envoi_relance.py
-│   │   │   → Envois réels des relances
-│   │   ├── workflow.py
-│   │   │   → Automatisation des relances
-│   │   ├── campagne.py
-│   │   │   → Campagnes marketing / sources leads
-│   │   ├── dashboard.py
-│   │   │   → Synthèse des métriques par client
-│   │   └── automation_toggle.py
-│   │       → Activation/désactivation fonctionnalités IA
-│
-│   ├── schemas/
-│   │   ├── auth.py
-│   │   │   → Login, register, reset password, tokens JWT
-│   │   ├── user.py
-│   │   │   → Représentation utilisateur (public / private)
-│   │   ├── equipe.py
-│   │   │   → Création / affichage équipe
-│   │   ├── client.py
-│   │   │   → Représentation client, compte plateforme
-│   │   ├── lead.py
-│   │   │   → Création / mise à jour lead
-│   │   ├── relance.py
-│   │   ├── campagne.py
-│   │   ├── dashboard.py
-│   │   ├── automation.py
-│   │   └── common.py
-│
-│   ├── api/
-│   │   ├── v1/
-│   │   │   ├── auth.py
-│   │   │   │   → Login / Logout / Refresh / Reset password
-│   │   │   ├── users.py
-│   │   │   │   → Gestion utilisateurs (admin / membre)
-│   │   │   ├── equipes.py
-│   │   │   │   → Création équipe / invitations / demandes
-│   │   │   ├── clients.py
-│   │   │   ├── agents.py
-│   │   │   ├── leads.py
-│   │   │   ├── relances.py
-│   │   │   ├── campagnes.py
-│   │   │   ├── dashboards.py
-│   │   │   ├── automations.py
-│   │   │   ├── plateformes.py
-│   │   │   │   → Connecter compte Meta/Google/LinkedIn
-│   │   │   └── health.py
-│
-│   ├── services/
-│   │   ├── auth_service.py
-│   │   │   → Login, hash password, JWT, refresh tokens
-│   │   ├── user_service.py
-│   │   │   → CRUD utilisateurs, rôles
-│   │   ├── equipe_service.py
-│   │   │   → Invitations, demandes, gestion membres
-│   │   ├── client_service.py
-│   │   │   → CRUD client + affectation agent
-│   │   ├── lead_service.py
-│   │   ├── relance_service.py
-│   │   ├── campagne_service.py
-│   │   ├── dashboard_service.py
-│   │   ├── automation_service.py
-│   │   ├── plateforme_service.py
-│   │   │   → Connexion comptes externes
-│   │   └── sync_service.py
-│   │       → Planification / exécution sync des données
-│
-│   ├── utils/
-│   │   ├── security.py
-│   │   │   → Hash, JWT, permissions, rôles
-│   │   ├── password.py
-│   │   │   → Hash / verify mot de passe
-│   │   ├── token.py
-│   │   │   → Création / validation JWT / OAuth tokens
-│   │   ├── time.py
-│   │   └── helpers.py
-│
-├── alembic/
-│   ├── versions/
-│   └── env.py
-│
-├── .env
-│   → Secrets (JWT_SECRET, DB_URL, OAuth secrets)
-│
-├── requirements.txt
-│
-└── docker-compose.yml
+🚀 Backend API - Architecture du Projet
+Ce dépôt contient le coeur logique (Backend) de l'application, développé avec FastAPI. L'architecture suit les principes de séparation des préoccupations (Clean Architecture) pour faciliter la maintenance et le passage à l'échelle.
 
+🛠️ Stack Technique
+Framework : FastAPI (Python)
+
+Base de données : PostgreSQL
+
+ORM : SQLAlchemy
+
+Migrations : Alembic
+
+Sécurité : JWT, OAuth2, Passlib (bcrypt)
+
+📂 Structure du Répertoire app/
+🏗️ Coeur du Système
+main.py : Point d'entrée de l'application. Configuration des routes, middlewares (CORS) et de la sécurité.
+
+config.py : Gestion des variables d'environnement (Secrets, Database URL).
+
+database.py : Configuration de la connexion SQLAlchemy et gestion des sessions.
+
+🗄️ Modèles (Data Layer)
+models/ : Définition des tables PostgreSQL via SQLAlchemy.
+
+Authentification : user.py, user_session.py, password_reset.py.
+
+Structure : equipe.py, demande_equipe.py.
+
+Métier : client.py, agent.py, lead.py, campagne.py.
+
+Intégrations : plateforme.py, compte_plateforme.py, auth_oauth.py.
+
+Automatisation : workflow.py, automation_toggle.py, relance.py.
+
+📝 Schémas (Validation Layer)
+schemas/ : Modèles Pydantic pour la validation des données entrantes et sortantes (DTO).
+
+auth.py, user.py, client.py, lead.py, etc.
+
+🌐 API (Routing Layer)
+api/v1/ : Définition des points de terminaison (endpoints) par domaine.
+
+auth.py : Gestion du cycle de vie des sessions.
+
+plateformes.py : Connexion aux API tierces (Meta, Google, LinkedIn).
+
+health.py : Vérification de l'état du système.
+
+⚙️ Services (Business Logic)
+services/ : Contient toute la logique métier complexe.
+
+sync_service.py : Orchestration de la synchronisation des données externes.
+
+auth_service.py : Logique de hachage et génération de tokens.
+
+equipe_service.py : Gestion des rôles et invitations.
+
+🛠️ Utilitaires
+utils/ : Fonctions d'aide transversales (Sécurité, manipulation de temps, formatage).
+
+🚀 Installation et Lancement
+Avec Docker (Recommandé)
+Bash
+docker-compose up --build
+Installation Manuelle
+Environnement virtuel : python -m venv venv
+
+Dépendances : pip install -r requirements.txt
+
+Migrations : alembic upgrade head
+
+Lancement : uvicorn app.main:app --reload
+
+🔒 Variables d'Environnement
+Un fichier .env est requis à la racine avec les clés suivantes :
+
+DATABASE_URL : Lien vers l'instance PostgreSQL.
+
+JWT_SECRET : Clé secrète pour la signature des tokens.
+
+OAUTH_CLIENT_ID / SECRET : Pour les connexions plateformes.
