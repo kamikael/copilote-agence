@@ -1,49 +1,42 @@
-# app/database.py
-
-from sqlalchemy.ext.asyncio import (
-    create_async_engine,
-    async_sessionmaker,
-    AsyncSession,
-)
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from sqlalchemy.orm import declarative_base
 from typing import AsyncGenerator
-from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy import MetaData
+
 from app.config import settings
 
-
-# Convention de nommage Alembic (IMPORTANT)
-NAMING_CONVENTION = {
-    "ix": "ix_%(column_0_label)s",
-    "uq": "uq_%(table_name)s_%(column_0_name)s",
-    "ck": "ck_%(table_name)s_%(constraint_name)s",
-    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
-    "pk": "pk_%(table_name)s",
-}
-
-
-class Base(DeclarativeBase):
-    metadata = MetaData(naming_convention=NAMING_CONVENTION)
-
-
-# Engine async Supabase/Postgres
+# Create async engine
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=False,              # True en debug seulement
-    pool_size=10,
-    max_overflow=20,
-    pool_pre_ping=True,
+    echo=settings.ENVIRONMENT == "development",
+    pool_size=settings.DATABASE_POOL_SIZE,
+    max_overflow=settings.DATABASE_MAX_OVERFLOW,
+    pool_pre_ping=True,  # Verify connections before using
 )
 
-
-# Session async
+# Create async session factory
 AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
+    engine,
     class_=AsyncSession,
     expire_on_commit=False,
+    autocommit=False,
+    autoflush=False,
 )
 
+# Base class for models
+Base = declarative_base()
 
-# Dependency FastAPI
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """
+    Dependency pour obtenir une session de base de données
+    Utiliser avec Depends(get_db) dans les routes FastAPI
+    """
     async with AsyncSessionLocal() as session:
-        yield session
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
